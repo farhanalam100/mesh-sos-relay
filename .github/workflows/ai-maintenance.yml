@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -36,35 +36,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install flake8
-
-      - name: Run AI maintainer
-        if: ${{ env.OPENAI_API_KEY != '' }}
-        uses: openai/codex-action@v1
+      - name: Run Gemini maintainer
+        if: ${{ env.GEMINI_API_KEY != '' }}
+        uses: google-github-actions/run-gemini-cli@v0
         with:
-          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
-          permission-profile: ":workspace"
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           prompt: |
-            You are the autonomous maintainer of Mesh SOS Relay, an offline
-            disaster-communications simulation with Python mesh networking,
-            message prioritization, and a FastAPI dashboard.
-
-            Inspect the repository and identify at most ONE concrete, worthwhile
-            software improvement: a real bug fix, reliability improvement, edge
-            case, or focused test that protects existing behavior.
-            Implement it only if you can do so confidently.
-
-            Rules:
-            - Do not create commits, edit GitHub Actions/workflow files, or change secrets.
-            - Do not make cosmetic, formatting-only, README-only, or dependency-only changes.
-            - Preserve the project's offline-first behavior and existing interfaces.
-            - Do not weaken, delete, or bypass tests or lint checks.
-            - Add or update focused tests when appropriate.
-            - Keep the change small and consistent with existing architecture.
+            You are the autonomous software maintainer of Mesh SOS Relay, an offline disaster-communications simulation with Python mesh networking, message prioritization, and a FastAPI dashboard.
+            
+            Inspect the codebase and identify at most ONE concrete, worthwhile improvement: a real bug fix, reliability improvement, edge case, or focused test. Implement it only if confident.
+            
+            Constraints:
+            - Make real, small code changes only. No cosmetic, formatting-only, README-only, dependency-only, or placeholder changes.
+            - Do not edit .github/workflows, secrets, or automation configuration.
+            - Do not create commits; the workflow handles commits after checks.
+            - Preserve offline-first behavior and existing interfaces.
+            - Never weaken, remove, or bypass tests or lint checks.
+            - Add/update focused tests when appropriate.
             - If no meaningful improvement is clear, leave the working tree unchanged.
-            - Do not create placeholder changes just to produce activity.
-
-            The workflow will run lint/tests and commit a change only if all
-            checks pass. Do not claim checks passed yourself.
+            - Do not create changes merely to generate contribution activity.
 
       - name: Check patch formatting
         run: git diff --check
@@ -74,7 +64,6 @@ jobs:
 
       - name: Run tests
         run: pytest -q
-
       - name: Commit verified improvement
         shell: bash
         run: |
